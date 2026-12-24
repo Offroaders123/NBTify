@@ -84,11 +84,9 @@ function stringifyTag(value: Tag, space: string, pretty: boolean, colored: boole
 }
 
 function stringifyByte(value: number | ByteTag | BooleanTag, colored: boolean, colorFormat: ColorFormat): string {
-  return (
-    colored
-      ? colorize(colorFormat, SnbtColorType.NUMBER, (typeof value === "boolean" ? (value ? 1 : 0) : value.valueOf()), "b")
-      : (typeof value === "boolean" ? `${value ? 1 : 0}b` : `${value.valueOf()}b`)
-  );
+  return colored
+    ? colorize(colorFormat, SnbtColorType.NUMBER, (typeof value === "boolean" ? (value ? 1 : 0) : value.valueOf()), "b")
+    : (typeof value === "boolean" ? `${value ? 1 : 0}b` : `${value.valueOf()}b`);
 }
 
 function stringifyShort(value: number | ShortTag, colored: boolean, colorFormat: ColorFormat): string {
@@ -116,8 +114,9 @@ function stringifyDouble(value: DoubleTag, colored: boolean, colorFormat: ColorF
 }
 
 function stringifyByteArray(value: ByteArrayTag, space: string, colored: boolean, colorFormat: ColorFormat): string {
+  const fancy = (space !== "");
   const prefix = colored ? colorize(colorFormat, SnbtColorType.TYPE_INDICATOR, "B") : "B";
-  return `[${prefix};${space !== "" ? " " : ""}${[...value].map(entry => stringifyByte(entry, colored, colorFormat)).join(`,${space !== "" ? " " : ""}`) satisfies string}]`;
+  return `[${prefix};${fancy ? " " : ""}${[...value].map(entry => stringifyByte(entry, colored, colorFormat)).join(`,${fancy ? " " : ""}`) satisfies string}]`;
 }
 
 function stringifyString(value: StringTag, colored: boolean, colorFormat: ColorFormat, isKey: boolean = false): string {
@@ -163,13 +162,15 @@ function stringifyCompound(value: CompoundTag, space: string, pretty: boolean, c
 }
 
 function stringifyIntArray(value: IntArrayTag, space: string, colored: boolean, colorFormat: ColorFormat): string {
+  const fancy = (space !== "");
   const prefix = colored ? colorize(colorFormat, SnbtColorType.TYPE_INDICATOR, "I") : "I";
-  return `[${prefix};${space !== "" ? " " : ""}${[...value].map(entry => stringifyInt(entry, colored, colorFormat)).join(`,${space !== "" ? " " : ""}`) satisfies string}]`;
+  return `[${prefix};${fancy ? " " : ""}${[...value].map(entry => stringifyInt(entry, colored, colorFormat)).join(`,${fancy ? " " : ""}`) satisfies string}]`;
 }
 
 function stringifyLongArray(value: LongArrayTag, space: string, colored: boolean, colorFormat: ColorFormat): string {
+  const fancy = (space !== "");
   const prefix = colored ? colorize(colorFormat, SnbtColorType.TYPE_INDICATOR, "L") : "L";
-  return `[${prefix};${space !== "" ? " " : ""}${[...value].map(entry => stringifyLong(entry, colored, colorFormat)).join(`,${space !== "" ? " " : ""}`) satisfies string}]`;
+  return `[${prefix};${fancy ? " " : ""}${[...value].map(entry => stringifyLong(entry, colored, colorFormat)).join(`,${fancy ? " " : ""}`) satisfies string}]`;
 }
 
 // SNBT Coloring Helpers
