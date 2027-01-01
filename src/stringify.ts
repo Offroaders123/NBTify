@@ -207,30 +207,43 @@ enum SnbtColorType {
 
 Object.freeze(SnbtColorType);
 
-function colorizeKey(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: any): string {
+function colorizeKey(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: string): string {
   return colorize(colorFormat, SnbtColorType.KEY, colorSheet, value);
 }
 
-function colorizeQuotedKeyOrString(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: any, isQuotedKey: boolean): string {
+function colorizeQuotedKeyOrString(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: string, isQuotedKey: boolean): string {
   return colorize(colorFormat, isQuotedKey ? SnbtColorType.KEY : SnbtColorType.STRING, colorSheet, value);
 }
 
-function colorizeNumber(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: any, suffix?: string): string {
+function colorizeNumber(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: string | number | bigint, suffix?: string): string {
   return colorize(colorFormat, SnbtColorType.NUMBER, colorSheet, value, suffix);
 }
 
-function colorizeTypeIndicator(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: any): string {
+function colorizeTypeIndicator(colorFormat: SnbtColorFormat, colorSheet: SnbtColorSheet, value: string): string {
   return colorize(colorFormat, SnbtColorType.TYPE_INDICATOR, colorSheet, value);
 }
 
-function colorize(colorFormat: SnbtColorFormat, colorType: SnbtColorType, colorSheet: SnbtColorSheet, value: any, suffix?: string): string {
+function colorize(colorFormat: SnbtColorFormat, colorType: SnbtColorType, colorSheet: SnbtColorSheet, value: string | number | bigint, suffix?: string): string {
   const colors = getColorsFromSheet(colorSheet);
   const punctuationColor = colorFormat === SnbtColorFormat.HTML ? RESETS[colorFormat] : colors[colorFormat].punctuation;
   const suffixColor = colors[colorFormat].type_indicator;
   const valueColor = colors[colorFormat][colorType];
 
+  if (colorFormat === SnbtColorFormat.HTML) {
+    value = escapeHTML(`${value}`);
+  }
+
   if (suffix !== undefined) {
     return `${valueColor}${value}${punctuationColor}${suffixColor}${suffix}${punctuationColor}`;
   }
   return `${valueColor}${value}${punctuationColor}`;
+}
+
+function escapeHTML(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
