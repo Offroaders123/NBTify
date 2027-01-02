@@ -1,3 +1,4 @@
+import { allColorCodes } from "./color.js";
 import { Int8, Int16, Int32, Float32 } from "./primitive.js";
 import { TAG, getTagType } from "./tag.js";
 
@@ -14,7 +15,7 @@ export function parse<T extends RootTagLike = RootTag>(data: string): T {
     throw new TypeError("First parameter must be a string");
   }
 
-  return new SNBTReader().parseRoot(data) as T;
+  return new SNBTReader().parseRoot(stripColorFormattingIfNeeded(data)) as T;
 }
 
 class SNBTReader {
@@ -169,7 +170,7 @@ class SNBTReader {
 
   #parseQuotedString(data: string): StringTag {
     const quoteChar: string = this.#peek(data, this.#index);
-    // i = 
+    // i =
     ++this.#index;
     let string: string = "";
 
@@ -329,4 +330,38 @@ class SNBTReader {
       value[key] = this.#parseTag(data, key);
     }
   }
+}
+
+function unescapeHTML(value: string): string {
+  return value
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'");
+}
+
+function stripColorFormattingIfNeeded(data: string): string {
+  const coloringIdentifiers = ["<span","§","\x1b["];
+  if (!coloringIdentifiers.some(coloringIdentifier => data.includes(coloringIdentifier))) {
+    return data;
+  }
+
+  let result = data;
+
+  // Remove color formatting
+  for (let format in allColorCodes) {
+    const formatKey = format as keyof typeof allColorCodes;
+    for (let color in allColorCodes[formatKey]) {
+      const colorKey = color as keyof typeof allColorCodes[typeof formatKey];
+      result = result.replaceAll(allColorCodes[formatKey][colorKey], "");
+    }
+  }
+
+  result = result
+    .replaceAll(/<\/span>|§r|\x1b\[0m/g, "") // Remove resets
+    .replaceAll(/<pre style="color:#[a-fA-F0-9]{6};font-family:inherit;font-size:inherit;">/g, "") // Remove pre tag
+    .replaceAll("</pre>", "");
+
+  return unescapeHTML(result);
 }

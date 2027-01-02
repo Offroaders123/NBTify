@@ -57,6 +57,8 @@ const terminalColor = {
   white: "\x1b[0;97m"
 };
 
+export const allColorCodes = {htmlColor, minecraftColor, terminalColor};
+
 export enum SnbtColor {
   BLACK = "black",
   DARK_BLUE = "dark_blue",
