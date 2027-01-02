@@ -1,4 +1,4 @@
-import { allColorCodes } from "./color.js";
+import { SnbtColor, SnbtColorSheet, getColorsFromSheet } from "./color.js";
 import { Int8, Int16, Int32, Float32 } from "./primitive.js";
 import { TAG, getTagType } from "./tag.js";
 
@@ -350,11 +350,13 @@ function stripColorFormattingIfNeeded(data: string): string {
   let result = data;
 
   // Remove color formatting
-  for (let format in allColorCodes) {
-    const formatKey = format as keyof typeof allColorCodes;
-    for (let color in allColorCodes[formatKey]) {
-      const colorKey = color as keyof typeof allColorCodes[typeof formatKey];
-      result = result.replaceAll(allColorCodes[formatKey][colorKey], "");
+  for (let color in SnbtColor) {
+    const colorKey = color as keyof typeof SnbtColor;
+    const sheet: SnbtColorSheet = {punctuation: SnbtColor[colorKey]};
+    const formats = getColorsFromSheet(sheet);
+    for (let format in formats) {
+      const formatKey = format as keyof typeof formats;
+      result = result.replaceAll(formats[formatKey].punctuation, "");
     }
   }
 

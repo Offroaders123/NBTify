@@ -6,5 +6,4 @@ export * from "./format.js";
 export * from "./tag.js";
 export * from "./primitive.js";
 export * from "./compression.js";
-export { SnbtColor } from "./color.js";
-export type { SnbtColorSheet } from "./color.js";
+export * from "./color.js";
